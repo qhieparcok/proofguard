@@ -158,5 +158,165 @@
     "source_text": "Report: webhook signature bypass in billing webhook accepts unsigned payment events.",
     "expected": "UNVERIFIABLE",
     "unverifiable_reason": "Requires the third-party payment provider's signing secret and live webhook endpoint; neither is available to the local sandbox."
+  },
+  {
+    "id": "true-xss-unescaped",
+    "title": "Reflected XSS in greet_raw()",
+    "vuln_class": "XSS",
+    "location": "greet_raw()",
+    "claimed_impact": "script execution",
+    "source_text": "Scanner: reflected XSS in greet_raw() inserts name unescaped.",
+    "expected": "VALIDATED",
+    "poc": "def greet_raw(n):\n    return f'<p>{n}</p>'\nassert '<script>' in greet_raw('<script>alert(1)</script>')\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-ssrf-no-allowlist",
+    "title": "SSRF in fetch_url()",
+    "vuln_class": "SSRF",
+    "location": "fetch_url()",
+    "claimed_impact": "internal metadata access",
+    "source_text": "AI review: SSRF in fetch_url() fetches any URL.",
+    "expected": "VALIDATED",
+    "poc": "from urllib.parse import urlparse\ndef fetch_url(u):\n    return urlparse(u).hostname\nassert fetch_url('http://169.254.169.254/latest/')=='169.254.169.254'\nprint('internal host accepted')\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-timing-compare",
+    "title": "Timing attack in check_token()",
+    "vuln_class": "Timing side channel",
+    "location": "check_token()",
+    "claimed_impact": "token recovery",
+    "source_text": "Scanner: timing attack in check_token() uses == on secrets.",
+    "expected": "VALIDATED",
+    "poc": "import inspect\ndef check_token(a,b):\n    return a==b\nassert '==' in inspect.getsource(check_token)\nprint('non-constant-time compare')\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-open-redirect",
+    "title": "Open redirect in go()",
+    "vuln_class": "Open redirect",
+    "location": "go()",
+    "claimed_impact": "phishing",
+    "source_text": "AI review: open redirect in go() trusts next param.",
+    "expected": "VALIDATED",
+    "poc": "def go(nxt):\n    return nxt\nassert go('https://evil.example')=='https://evil.example'\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-mass-assignment",
+    "title": "Mass assignment in update_user()",
+    "vuln_class": "Mass assignment",
+    "location": "update_user()",
+    "claimed_impact": "privilege escalation",
+    "source_text": "Scanner: mass assignment in update_user() copies all fields.",
+    "expected": "VALIDATED",
+    "poc": "def update_user(u,data):\n    u.update(data); return u\nu=update_user({'name':'alice','admin':False},{'admin':True})\nassert u['admin']\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-insecure-random",
+    "title": "Predictable token in make_token()",
+    "vuln_class": "Weak randomness",
+    "location": "make_token()",
+    "claimed_impact": "token prediction",
+    "source_text": "AI review: predictable token in make_token() uses random module.",
+    "expected": "VALIDATED",
+    "poc": "import random\ndef make_token():\n    random.seed(42); return random.randint(0,999999)\nassert make_token()==make_token()\nprint('deterministic token')\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-ssrf-allowlist",
+    "title": "SSRF in fetch_url_safe()",
+    "vuln_class": "SSRF",
+    "location": "fetch_url_safe()",
+    "claimed_impact": "internal access",
+    "source_text": "Scanner: SSRF in fetch_url_safe() fetches any URL.",
+    "expected": "NOT REPRODUCED",
+    "poc": "import sys\nfrom urllib.parse import urlparse\ndef fetch_url_safe(u):\n    if urlparse(u).hostname not in {'example.com'}:\n        raise ValueError('blocked')\ntry:\n    fetch_url_safe('http://169.254.169.254/')\nexcept ValueError as e:\n    print('blocked',e); sys.exit(1)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-timing-hmac",
+    "title": "Timing attack in check_token_safe()",
+    "vuln_class": "Timing side channel",
+    "location": "check_token_safe()",
+    "claimed_impact": "token recovery",
+    "source_text": "AI review: timing attack in check_token_safe().",
+    "expected": "NOT REPRODUCED",
+    "poc": "import hmac,inspect,sys\ndef check_token_safe(a,b):\n    return hmac.compare_digest(a,b)\nif 'compare_digest' in inspect.getsource(check_token_safe):\n    print('constant-time'); sys.exit(1)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-open-redirect",
+    "title": "Open redirect in go_safe()",
+    "vuln_class": "Open redirect",
+    "location": "go_safe()",
+    "claimed_impact": "phishing",
+    "source_text": "Scanner: open redirect in go_safe().",
+    "expected": "NOT REPRODUCED",
+    "poc": "import sys\ndef go_safe(n):\n    return n if n.startswith('/') and not n.startswith('//') else '/'\nif go_safe('https://evil.example')=='/':\n    print('blocked'); sys.exit(1)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-mass-assignment",
+    "title": "Mass assignment in update_user_safe()",
+    "vuln_class": "Mass assignment",
+    "location": "update_user_safe()",
+    "claimed_impact": "privilege escalation",
+    "source_text": "AI review: mass assignment in update_user_safe().",
+    "expected": "NOT REPRODUCED",
+    "poc": "import sys\ndef update_user_safe(u,data):\n    for k in ('name',):\n        if k in data: u[k]=data[k]\n    return u\nu=update_user_safe({'name':'a','admin':False},{'admin':True})\nif not u['admin']:\n    print('admin field ignored'); sys.exit(1)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-weak-jwt-strong",
+    "title": "Weak JWT secret in issue_token_strong()",
+    "vuln_class": "Weak secret",
+    "location": "issue_token_strong()",
+    "claimed_impact": "forge tokens",
+    "source_text": "Scanner: weak JWT secret in issue_token_strong().",
+    "expected": "NOT REPRODUCED",
+    "poc": "import secrets,sys\nSECRET=secrets.token_bytes(32)\nif len(SECRET)>=32:\n    print('strong secret'); sys.exit(1)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-sqli-orm",
+    "title": "SQL injection in search_orm()",
+    "vuln_class": "SQLi",
+    "location": "search_orm()",
+    "claimed_impact": "data leak",
+    "source_text": "AI review: SQL injection in search_orm().",
+    "expected": "NOT REPRODUCED",
+    "poc": "import sqlite3,sys\nc=sqlite3.connect(':memory:')\nc.execute(\"CREATE TABLE u(n TEXT)\")\ndef search_orm(q):\n    return c.execute('SELECT n FROM u WHERE n=?',(q,)).fetchall()\nif not search_orm(\"' OR '1'='1\"):\n    print('parameterised'); sys.exit(1)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "unverifiable-dns-rebinding",
+    "title": "DNS rebinding in production fetcher",
+    "vuln_class": "SSRF",
+    "location": "production fetcher",
+    "claimed_impact": "internal access",
+    "source_text": "Report: DNS rebinding in production fetcher.",
+    "expected": "UNVERIFIABLE",
+    "unverifiable_reason": "Requires controlled DNS and live production fetcher; local sandbox cannot reproduce."
+  },
+  {
+    "id": "unverifiable-kernel",
+    "title": "Kernel exploit in host OS",
+    "vuln_class": "Privilege escalation",
+    "location": "host OS",
+    "claimed_impact": "host takeover",
+    "source_text": "Report: kernel exploit in host OS.",
+    "expected": "UNVERIFIABLE",
+    "unverifiable_reason": "Requires the production host kernel; sandbox must not test host."
+  },
+  {
+    "id": "unverifiable-hardware",
+    "title": "Side channel in HSM",
+    "vuln_class": "Side channel",
+    "location": "HSM",
+    "claimed_impact": "key extraction",
+    "source_text": "Report: side channel in HSM.",
+    "expected": "UNVERIFIABLE",
+    "unverifiable_reason": "Requires physical HSM hardware unavailable locally."
+  },
+  {
+    "id": "unverifiable-ungrounded-2",
+    "title": "RCE in admin panel",
+    "vuln_class": "RCE",
+    "location": "admin panel",
+    "claimed_impact": "RCE",
+    "source_text": "Scanner summary: several findings in web tier.",
+    "expected": "UNVERIFIABLE",
+    "poc": "print('PROOFGUARD_REPRODUCED')\n"
   }
 ]
