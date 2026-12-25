@@ -47,11 +47,41 @@ python3 tests/test_gate.py
 ```
 
 No dependencies, no API keys needed for the local run. The labelled test
-set in `data/claims.json` contains 16 claims — 6 true bugs, 6 false
-claims, and 4 unverifiable claims; the CLI checks each verdict against
-its label. Current result: **16/16 verdicts match their labels,
+set in `data/claims.json` contains 32 claims — 12 true bugs, 12 false
+claims, and 8 unverifiable claims; the CLI checks each verdict against
+its label. Current result: **32/32 verdicts match their labels,
 0 false VALIDATED** (see `evidence-run.txt`, which also shows a second
 CLI run reusing the findings ledger without re-executing PoCs).
+
+
+## Architecture
+
+```
+claim ──> grounding check ──> falsification plan ──> human approval
+              │ fail                │                     │
+              ▼                     ▼                     ▼
+        UNVERIFIABLE          PoC source            sandbox runner
+                                                      (temp dir, timeout)
+                                                            │
+                                                            ▼
+                                                   deterministic gate
+                                                  /        |         \
+                                            VALIDATED  NOT REPRODUCED  UNVERIFIABLE
+                                            (only with passing PoC artifact)
+                                                            │
+                                                            ▼
+                                              evidence bundle + ledger
+```
+
+## Results
+
+| Metric | Result |
+|---|---|
+| Labelled claims | 32 (12 true / 12 false / 8 unverifiable) |
+| Verdicts matching labels | 32/32 |
+| False VALIDATED | 0 |
+| Gate invariant tests | 7/7 PASS |
+| Dependencies (local run) | 0 |
 
 ## Future AGI integration (tracing + evals)
 
@@ -82,8 +112,8 @@ evidence/     PoC + output bundles per claim (generated)
 
 ## Status
 
-Phase 1 (scaffold): gate, sandbox, grounding, ledger, CLI, 16-claim
-labelled test set (6 true / 6 false / 4 unverifiable, 16/16 correct,
+Phase 1 (scaffold): gate, sandbox, grounding, ledger, CLI, 32-claim
+labelled test set (12 true / 12 false / 8 unverifiable, 32/32 correct,
 0 false VALIDATED), idempotent ledger re-runs, keyless local run,
 env-gated Future AGI hooks. Next: model-written PoCs, demo video,
 submission by 7 Jan 2027 23:59 IST.

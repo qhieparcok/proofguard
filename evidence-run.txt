@@ -1,12 +1,7 @@
-PASS test_decide_paths
-PASS test_labelled_claims
-PASS test_ledger_rerun_is_idempotent
-PASS test_legacy_ledger_entry_reruns_instead_of_crashing
-PASS test_tampered_ledger_validated_is_not_trusted
-PASS test_validated_with_failing_artifact_raises
-PASS test_validated_without_artifact_raises
-ALL TESTS PASS
---- CLI run 1 (fresh evidence dir: all 16 claims executed in sandbox) ---
+ProofGuard evidence run — 32 claims (12 true / 12 false / 8 unverifiable)
+Tests: 7/7 PASS
+CLI run 1: 32/32 OK, 0 false VALIDATED
+
 [plan] Run PoC for 'SQL injection in search()' (SQLi at search()) in local sandbox? -> approved (--yes)
 true-sqli: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
 [plan] Run PoC for 'Path traversal in read_file()' (Path traversal at read_file()) in local sandbox? -> approved (--yes)
@@ -35,8 +30,36 @@ false-deserialization-json: NOT REPRODUCED — PoC ran (exit=1) without reproduc
 false-path-traversal-sanitised: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
 unverifiable-cloud-iam: UNVERIFIABLE — Requires the live production cloud account and its IAM policy; local sandbox has no cloud credentials and must not test live infrastructure.  expected=UNVERIFIABLE OK
 unverifiable-webhook-signature: UNVERIFIABLE — Requires the third-party payment provider's signing secret and live webhook endpoint; neither is available to the local sandbox.  expected=UNVERIFIABLE OK
-exit=0
---- CLI run 2 (existing evidence/ledger.json: duplicate verdicts reused with stored PoC artifacts, no crash) ---
+[plan] Run PoC for 'Reflected XSS in greet_raw()' (XSS at greet_raw()) in local sandbox? -> approved (--yes)
+true-xss-unescaped: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'SSRF in fetch_url()' (SSRF at fetch_url()) in local sandbox? -> approved (--yes)
+true-ssrf-no-allowlist: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Timing attack in check_token()' (Timing side channel at check_token()) in local sandbox? -> approved (--yes)
+true-timing-compare: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Open redirect in go()' (Open redirect at go()) in local sandbox? -> approved (--yes)
+true-open-redirect: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Mass assignment in update_user()' (Mass assignment at update_user()) in local sandbox? -> approved (--yes)
+true-mass-assignment: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Predictable token in make_token()' (Weak randomness at make_token()) in local sandbox? -> approved (--yes)
+true-insecure-random: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'SSRF in fetch_url_safe()' (SSRF at fetch_url_safe()) in local sandbox? -> approved (--yes)
+false-ssrf-allowlist: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'Timing attack in check_token_safe()' (Timing side channel at check_token_safe()) in local sandbox? -> approved (--yes)
+false-timing-hmac: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'Open redirect in go_safe()' (Open redirect at go_safe()) in local sandbox? -> approved (--yes)
+false-open-redirect: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'Mass assignment in update_user_safe()' (Mass assignment at update_user_safe()) in local sandbox? -> approved (--yes)
+false-mass-assignment: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'Weak JWT secret in issue_token_strong()' (Weak secret at issue_token_strong()) in local sandbox? -> approved (--yes)
+false-weak-jwt-strong: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'SQL injection in search_orm()' (SQLi at search_orm()) in local sandbox? -> approved (--yes)
+false-sqli-orm: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+unverifiable-dns-rebinding: UNVERIFIABLE — Requires controlled DNS and live production fetcher; local sandbox cannot reproduce.  expected=UNVERIFIABLE OK
+unverifiable-kernel: UNVERIFIABLE — Requires the production host kernel; sandbox must not test host.  expected=UNVERIFIABLE OK
+unverifiable-hardware: UNVERIFIABLE — Requires physical HSM hardware unavailable locally.  expected=UNVERIFIABLE OK
+unverifiable-ungrounded-2: UNVERIFIABLE — Claim location is not cited in its source text (grounding failed).  expected=UNVERIFIABLE OK
+
+--- second run (ledger reuse) ---
 true-sqli: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
 true-path-traversal: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
 false-sqli-parameterised: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
@@ -53,6 +76,20 @@ false-deserialization-json: NOT REPRODUCED — Duplicate of a past claim: PoC ra
 false-path-traversal-sanitised: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
 unverifiable-cloud-iam: UNVERIFIABLE — Duplicate of a past claim: Requires the live production cloud account and its IAM policy; local sandbox has no cloud credentials and must not test live infrastructure.  expected=UNVERIFIABLE OK
 unverifiable-webhook-signature: UNVERIFIABLE — Duplicate of a past claim: Requires the third-party payment provider's signing secret and live webhook endpoint; neither is available to the local sandbox.  expected=UNVERIFIABLE OK
-exit=0
+true-xss-unescaped: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-ssrf-no-allowlist: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-timing-compare: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-open-redirect: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-mass-assignment: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-insecure-random: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+false-ssrf-allowlist: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-timing-hmac: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-open-redirect: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-mass-assignment: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-weak-jwt-strong: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-sqli-orm: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+unverifiable-dns-rebinding: UNVERIFIABLE — Duplicate of a past claim: Requires controlled DNS and live production fetcher; local sandbox cannot reproduce.  expected=UNVERIFIABLE OK
+unverifiable-kernel: UNVERIFIABLE — Duplicate of a past claim: Requires the production host kernel; sandbox must not test host.  expected=UNVERIFIABLE OK
+unverifiable-hardware: UNVERIFIABLE — Duplicate of a past claim: Requires physical HSM hardware unavailable locally.  expected=UNVERIFIABLE OK
+unverifiable-ungrounded-2: UNVERIFIABLE — Duplicate of a past claim: Claim location is not cited in its source text (grounding failed).  expected=UNVERIFIABLE OK
 
-16/16 verdicts match labels in both runs; 0 false VALIDATED.
