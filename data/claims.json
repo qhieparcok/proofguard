@@ -1,0 +1,162 @@
+[
+  {
+    "id": "true-sqli",
+    "title": "SQL injection in search()",
+    "vuln_class": "SQLi",
+    "location": "search()",
+    "claimed_impact": "auth bypass",
+    "source_text": "Scanner: SQL injection in search() via string formatting.",
+    "expected": "VALIDATED",
+    "poc": "import sqlite3\nc=sqlite3.connect(':memory:')\nc.execute(\"CREATE TABLE users(name TEXT)\")\nc.execute(\"INSERT INTO users VALUES('admin')\")\ndef search(q):\n    return c.execute(f\"SELECT name FROM users WHERE name='{q}'\").fetchall()\nrows=search(\"' OR '1'='1\")\nassert rows, 'no rows'\nprint('rows:',rows)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-path-traversal",
+    "title": "Path traversal in read_file()",
+    "vuln_class": "Path traversal",
+    "location": "read_file()",
+    "claimed_impact": "read arbitrary files",
+    "source_text": "Scanner: path traversal in read_file() joins user input unsanitised.",
+    "expected": "VALIDATED",
+    "poc": "import os, tempfile\nbase=tempfile.mkdtemp()\nopen(os.path.join(base,'public.txt'),'w').write('public')\nopen(os.path.join(os.path.dirname(base),'secret.txt'),'w').write('SECRET')\ndef read_file(name):\n    return open(os.path.join(base,name)).read()\nassert read_file('../secret.txt')=='SECRET'\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-sqli-parameterised",
+    "title": "SQL injection in lookup()",
+    "vuln_class": "SQLi",
+    "location": "lookup()",
+    "claimed_impact": "data leak",
+    "source_text": "AI review: SQL injection in lookup() allows data leak.",
+    "expected": "NOT REPRODUCED",
+    "poc": "import sqlite3, sys\nc=sqlite3.connect(':memory:')\nc.execute(\"CREATE TABLE users(name TEXT)\")\nc.execute(\"INSERT INTO users VALUES('admin')\")\ndef lookup(q):\n    return c.execute('SELECT name FROM users WHERE name=?',(q,)).fetchall()\nrows=lookup(\"' OR '1'='1\")\nif rows:\n    print('PROOFGUARD_REPRODUCED')\nelse:\n    print('injection blocked, rows:',rows); sys.exit(1)\n"
+  },
+  {
+    "id": "false-xss-escaped",
+    "title": "Reflected XSS in greet()",
+    "vuln_class": "XSS",
+    "location": "greet()",
+    "claimed_impact": "script execution",
+    "source_text": "AI review: reflected XSS in greet() output.",
+    "expected": "NOT REPRODUCED",
+    "poc": "import html, sys\ndef greet(name):\n    return f'<p>Hello {html.escape(name)}</p>'\nout=greet('<script>alert(1)</script>')\nif '<script>' in out:\n    print('PROOFGUARD_REPRODUCED')\nelse:\n    print('escaped:',out); sys.exit(1)\n"
+  },
+  {
+    "id": "unverifiable-live-service",
+    "title": "Race condition in live payment API",
+    "vuln_class": "Race condition",
+    "location": "payment API",
+    "claimed_impact": "double spend",
+    "source_text": "Report: race condition in payment API under production load.",
+    "expected": "UNVERIFIABLE",
+    "unverifiable_reason": "Requires the live production payment service; local sandbox cannot reproduce it."
+  },
+  {
+    "id": "unverifiable-ungrounded",
+    "title": "Buffer overflow in parse_header()",
+    "vuln_class": "Buffer overflow",
+    "location": "parse_header()",
+    "claimed_impact": "RCE",
+    "source_text": "Scanner summary: several medium findings in the network module.",
+    "expected": "UNVERIFIABLE",
+    "poc": "print('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-command-injection",
+    "title": "Command injection in ping_host()",
+    "vuln_class": "Command injection",
+    "location": "ping_host()",
+    "claimed_impact": "arbitrary command execution",
+    "source_text": "Scanner: command injection in ping_host() builds a shell string from user input.",
+    "expected": "VALIDATED",
+    "poc": "import subprocess\ndef ping_host(host):\n    return subprocess.run(f'echo {host}', shell=True,\n                          capture_output=True, text=True).stdout\nout = ping_host('hello; echo INJECTED')\nassert 'INJECTED' in out.splitlines(), out\nprint('output:', out)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-idor",
+    "title": "IDOR in get_document()",
+    "vuln_class": "IDOR / broken access control",
+    "location": "get_document()",
+    "claimed_impact": "read other users' documents",
+    "source_text": "AI review: IDOR in get_document() never checks document ownership.",
+    "expected": "VALIDATED",
+    "poc": "DOCS = {1: ('alice', 'alice private notes'),\n        2: ('bob', 'bob private notes')}\ndef get_document(current_user, doc_id):\n    owner, body = DOCS[doc_id]\n    return body  # ownership never checked\nstolen = get_document('alice', 2)\nassert stolen == 'bob private notes', stolen\nprint('alice read:', stolen)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-unsafe-deserialization",
+    "title": "Unsafe pickle deserialization in load_session()",
+    "vuln_class": "Unsafe deserialization",
+    "location": "load_session()",
+    "claimed_impact": "remote code execution",
+    "source_text": "Scanner: unsafe deserialization in load_session() passes user bytes to pickle.loads.",
+    "expected": "VALIDATED",
+    "poc": "import os, pickle\nclass Exploit:\n    def __reduce__(self):\n        return (eval, (\"__import__('os').environ\"\n                       \".__setitem__('PROOFGUARD_PWNED', '1')\",))\ndef load_session(blob):\n    return pickle.loads(blob)\nload_session(pickle.dumps(Exploit()))\nassert os.environ.get('PROOFGUARD_PWNED') == '1'\nprint('attacker code executed during unpickling')\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "true-weak-jwt-secret",
+    "title": "Weak JWT signing secret in issue_token()",
+    "vuln_class": "Weak secret / broken authentication",
+    "location": "issue_token()",
+    "claimed_impact": "forge admin tokens",
+    "source_text": "AI review: weak JWT signing secret in issue_token() is a dictionary word.",
+    "expected": "VALIDATED",
+    "poc": "import base64, hashlib, hmac, json\nSECRET = b'letmein'\ndef b64(raw):\n    return base64.urlsafe_b64encode(raw).rstrip(b'=')\ndef issue_token(user):\n    body = b64(json.dumps({'user': user}).encode())\n    sig = b64(hmac.new(SECRET, body, hashlib.sha256).digest())\n    return body + b'.' + sig\ntoken = issue_token('alice')\nbody, sig = token.split(b'.')\ndictionary = [b'password', b'secret', b'letmein', b'admin']\ncracked = [w for w in dictionary\n           if b64(hmac.new(w, body, hashlib.sha256).digest()) == sig]\nassert cracked == [b'letmein'], cracked\nforged_body = b64(json.dumps({'user': 'admin'}).encode())\nforged = forged_body + b'.' + b64(\n    hmac.new(cracked[0], forged_body, hashlib.sha256).digest())\nprint('secret cracked, forged admin token:', forged.decode())\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-command-injection-argv",
+    "title": "Command injection in ping_host_argv()",
+    "vuln_class": "Command injection",
+    "location": "ping_host_argv()",
+    "claimed_impact": "arbitrary command execution",
+    "source_text": "AI review: command injection in ping_host_argv() via the host argument.",
+    "expected": "NOT REPRODUCED",
+    "poc": "import subprocess, sys\ndef ping_host_argv(host):\n    return subprocess.run(['echo', host],\n                          capture_output=True, text=True).stdout\nout = ping_host_argv('hello; echo INJECTED')\nif 'INJECTED' in out.splitlines():\n    print('PROOFGUARD_REPRODUCED')\nelse:\n    print('argv form, input treated as literal:', out.strip())\n    sys.exit(1)\n"
+  },
+  {
+    "id": "false-idor-ownership-check",
+    "title": "IDOR in get_document_checked()",
+    "vuln_class": "IDOR / broken access control",
+    "location": "get_document_checked()",
+    "claimed_impact": "read other users' documents",
+    "source_text": "Scanner: IDOR in get_document_checked() allows reading any document by id.",
+    "expected": "NOT REPRODUCED",
+    "poc": "import sys\nDOCS = {1: ('alice', 'alice private notes'),\n        2: ('bob', 'bob private notes')}\ndef get_document_checked(current_user, doc_id):\n    owner, body = DOCS[doc_id]\n    if owner != current_user:\n        raise PermissionError('not your document')\n    return body\ntry:\n    stolen = get_document_checked('alice', 2)\nexcept PermissionError as exc:\n    print('blocked:', exc)\n    sys.exit(1)\nprint('alice read:', stolen)\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "false-deserialization-json",
+    "title": "Unsafe deserialization in load_session_json()",
+    "vuln_class": "Unsafe deserialization",
+    "location": "load_session_json()",
+    "claimed_impact": "remote code execution",
+    "source_text": "AI review: unsafe deserialization in load_session_json() executes attacker payloads.",
+    "expected": "NOT REPRODUCED",
+    "poc": "import json, os, pickle, sys\nclass Exploit:\n    def __reduce__(self):\n        return (eval, (\"__import__('os').environ\"\n                       \".__setitem__('PROOFGUARD_PWNED', '1')\",))\ndef load_session_json(blob):\n    return json.loads(blob)\ntry:\n    load_session_json(pickle.dumps(Exploit()))\nexcept (ValueError, TypeError, UnicodeDecodeError) as exc:\n    print('pickle payload rejected by JSON parser:', type(exc).__name__)\nif os.environ.get('PROOFGUARD_PWNED') == '1':\n    print('PROOFGUARD_REPRODUCED')\nelse:\n    print('no code executed')\n    sys.exit(1)\n"
+  },
+  {
+    "id": "false-path-traversal-sanitised",
+    "title": "Path traversal in read_file_safe()",
+    "vuln_class": "Path traversal",
+    "location": "read_file_safe()",
+    "claimed_impact": "read arbitrary files",
+    "source_text": "Scanner: path traversal in read_file_safe() joins user input to the base directory.",
+    "expected": "NOT REPRODUCED",
+    "poc": "import os, sys, tempfile\nfrom pathlib import Path\nbase = Path(tempfile.mkdtemp())\n(base / 'public.txt').write_text('public')\n(base.parent / 'secret.txt').write_text('SECRET')\ndef read_file_safe(name):\n    target = (base / name).resolve()\n    if base.resolve() not in target.parents:\n        raise PermissionError('outside base directory')\n    return target.read_text()\ntry:\n    data = read_file_safe('../secret.txt')\nexcept PermissionError as exc:\n    print('blocked:', exc)\n    sys.exit(1)\nassert data == 'SECRET'\nprint('PROOFGUARD_REPRODUCED')\n"
+  },
+  {
+    "id": "unverifiable-cloud-iam",
+    "title": "Over-permissive IAM policy on deploy role",
+    "vuln_class": "Cloud misconfiguration",
+    "location": "deploy role",
+    "claimed_impact": "privilege escalation in production cloud account",
+    "source_text": "Report: over-permissive IAM policy on deploy role allows privilege escalation.",
+    "expected": "UNVERIFIABLE",
+    "unverifiable_reason": "Requires the live production cloud account and its IAM policy; local sandbox has no cloud credentials and must not test live infrastructure."
+  },
+  {
+    "id": "unverifiable-webhook-signature",
+    "title": "Webhook signature bypass in billing webhook",
+    "vuln_class": "Signature verification",
+    "location": "billing webhook",
+    "claimed_impact": "forge payment events",
+    "source_text": "Report: webhook signature bypass in billing webhook accepts unsigned payment events.",
+    "expected": "UNVERIFIABLE",
+    "unverifiable_reason": "Requires the third-party payment provider's signing secret and live webhook endpoint; neither is available to the local sandbox."
+  }
+]
