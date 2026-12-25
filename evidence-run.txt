@@ -1,0 +1,58 @@
+PASS test_decide_paths
+PASS test_labelled_claims
+PASS test_ledger_rerun_is_idempotent
+PASS test_legacy_ledger_entry_reruns_instead_of_crashing
+PASS test_tampered_ledger_validated_is_not_trusted
+PASS test_validated_with_failing_artifact_raises
+PASS test_validated_without_artifact_raises
+ALL TESTS PASS
+--- CLI run 1 (fresh evidence dir: all 16 claims executed in sandbox) ---
+[plan] Run PoC for 'SQL injection in search()' (SQLi at search()) in local sandbox? -> approved (--yes)
+true-sqli: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Path traversal in read_file()' (Path traversal at read_file()) in local sandbox? -> approved (--yes)
+true-path-traversal: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'SQL injection in lookup()' (SQLi at lookup()) in local sandbox? -> approved (--yes)
+false-sqli-parameterised: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'Reflected XSS in greet()' (XSS at greet()) in local sandbox? -> approved (--yes)
+false-xss-escaped: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+unverifiable-live-service: UNVERIFIABLE — Requires the live production payment service; local sandbox cannot reproduce it.  expected=UNVERIFIABLE OK
+unverifiable-ungrounded: UNVERIFIABLE — Claim location is not cited in its source text (grounding failed).  expected=UNVERIFIABLE OK
+[plan] Run PoC for 'Command injection in ping_host()' (Command injection at ping_host()) in local sandbox? -> approved (--yes)
+true-command-injection: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'IDOR in get_document()' (IDOR / broken access control at get_document()) in local sandbox? -> approved (--yes)
+true-idor: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Unsafe pickle deserialization in load_session()' (Unsafe deserialization at load_session()) in local sandbox? -> approved (--yes)
+true-unsafe-deserialization: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Weak JWT signing secret in issue_token()' (Weak secret / broken authentication at issue_token()) in local sandbox? -> approved (--yes)
+true-weak-jwt-secret: VALIDATED — PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+[plan] Run PoC for 'Command injection in ping_host_argv()' (Command injection at ping_host_argv()) in local sandbox? -> approved (--yes)
+false-command-injection-argv: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'IDOR in get_document_checked()' (IDOR / broken access control at get_document_checked()) in local sandbox? -> approved (--yes)
+false-idor-ownership-check: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'Unsafe deserialization in load_session_json()' (Unsafe deserialization at load_session_json()) in local sandbox? -> approved (--yes)
+false-deserialization-json: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+[plan] Run PoC for 'Path traversal in read_file_safe()' (Path traversal at read_file_safe()) in local sandbox? -> approved (--yes)
+false-path-traversal-sanitised: NOT REPRODUCED — PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+unverifiable-cloud-iam: UNVERIFIABLE — Requires the live production cloud account and its IAM policy; local sandbox has no cloud credentials and must not test live infrastructure.  expected=UNVERIFIABLE OK
+unverifiable-webhook-signature: UNVERIFIABLE — Requires the third-party payment provider's signing secret and live webhook endpoint; neither is available to the local sandbox.  expected=UNVERIFIABLE OK
+exit=0
+--- CLI run 2 (existing evidence/ledger.json: duplicate verdicts reused with stored PoC artifacts, no crash) ---
+true-sqli: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-path-traversal: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+false-sqli-parameterised: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-xss-escaped: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+unverifiable-live-service: UNVERIFIABLE — Duplicate of a past claim: Requires the live production payment service; local sandbox cannot reproduce it.  expected=UNVERIFIABLE OK
+unverifiable-ungrounded: UNVERIFIABLE — Duplicate of a past claim: Claim location is not cited in its source text (grounding failed).  expected=UNVERIFIABLE OK
+true-command-injection: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-idor: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-unsafe-deserialization: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+true-weak-jwt-secret: VALIDATED — Duplicate of a past claim: PoC reproduced the claim in the local sandbox.  expected=VALIDATED OK
+false-command-injection-argv: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-idor-ownership-check: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-deserialization-json: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+false-path-traversal-sanitised: NOT REPRODUCED — Duplicate of a past claim: PoC ran (exit=1) without reproducing the claim.  expected=NOT REPRODUCED OK
+unverifiable-cloud-iam: UNVERIFIABLE — Duplicate of a past claim: Requires the live production cloud account and its IAM policy; local sandbox has no cloud credentials and must not test live infrastructure.  expected=UNVERIFIABLE OK
+unverifiable-webhook-signature: UNVERIFIABLE — Duplicate of a past claim: Requires the third-party payment provider's signing secret and live webhook endpoint; neither is available to the local sandbox.  expected=UNVERIFIABLE OK
+exit=0
+
+16/16 verdicts match labels in both runs; 0 false VALIDATED.
